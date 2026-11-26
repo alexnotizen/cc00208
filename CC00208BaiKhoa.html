@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BÀI 8 - BÀI KHÓA</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; font-family:Arial,"Microsoft YaHei",sans-serif;
+  background:linear-gradient(135deg,#eef4ff,#f9fbff);
+  display:flex; justify-content:center; color:#202124;
+}
+.app{width:min(900px,96vw); padding:20px 0 30px}
+h1{text-align:center;margin:0 0 6px;font-size:32px}
+.subtitle{text-align:center;color:#666;margin-bottom:14px;font-size:18px}
+.progress{text-align:center;font-size:18px;color:#666;margin-bottom:12px}
+.card-wrap{perspective:1200px; cursor:pointer}
+.card{
+  width:100%; height:562.5px; position:relative; transform-style:preserve-3d;
+  transition:transform .55s ease;
+}
+.card.flipped{transform:rotateY(180deg)}
+.face{
+  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius:24px; background:white; box-shadow:0 12px 35px rgba(30,60,100,.15);
+  display:flex; flex-direction:column; justify-content:space-between;
+  padding:32px 36px; border:1px solid #e6eaf0; overflow:hidden;
+}
+.back{transform:rotateY(180deg)}
+
+.card-content {
+  flex: 1;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 8px;
+}
+
+.context-title {
+  font-weight: bold;
+  margin-bottom: 20px;
+  font-size: 22px;
+  color: #2c3e50;
+  line-height: 1.5;
+  border-bottom: 2px solid #edf2f7;
+  padding-bottom: 12px;
+}
+.dialogue-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.dialogue-table td {
+  vertical-align: top;
+  padding: 10px 0;
+}
+.speaker-col {
+  width: 140px;
+  color: #000000;
+  font-weight: bold;
+  font-size: 24px;
+  white-space: nowrap;
+}
+.speaker-col-front {
+  width: 140px;
+  color: #718096;
+  font-weight: bold;
+  font-size: 40.5px;
+  white-space: nowrap;
+}
+.speech-col {
+  color: #e53e3e;
+  font-weight: bold;
+  font-size: 40.5px;
+  line-height: 1.5;
+}
+.speech-col-back {
+  color: #e53e3e;
+  font-weight: bold;
+  font-size: 27px;
+  line-height: 1.5;
+}
+.pinyin-block {
+  color: #718096;
+  font-weight: bold;
+  font-size: 22px;
+  margin-top: 4px;
+  margin-bottom: 4px;
+  display: block;
+}
+.meaning-text {
+  font-size: 21px;
+  color: #4b5563;
+  font-weight: normal;
+  margin-top: 4px;
+}
+
+.controls{display:flex;gap:16px;justify-content:center;margin-top:22px}
+button{
+  border:0;border-radius:14px;padding:16px 26px;font-size:20px;
+  cursor:pointer;background:#e9eef7;color:#233044;
+}
+button.primary{background:#2563eb;color:white}
+button:hover{filter:brightness(.97)}
+.extra{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.shuffle{background:#e9f8ef}
+
+@media(max-width:600px){
+ .app{padding-top:16px}.card{height:585px}
+ .face{padding:22px 20px}
+ .context-title{font-size:18px; margin-bottom:14px}
+ .speaker-col{width:100px; font-size:18px}
+ .speaker-col-front{width:100px; font-size:30px}
+ .speech-col{font-size:30px}
+ .speech-col-back{font-size:20px}
+ .pinyin-block{font-size:17px;}
+ .meaning-text{font-size:16px}
+ .controls button{padding:12px 16px; font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🇨🇳 BÀI 8 – BÀI KHÓA</h1>
+
+  <div class="progress" id="progress"></div>
+
+  <div class="card-wrap" id="cardWrap" onclick="flipCard()">
+    <div class="card" id="card">
+      <div class="face front">
+        <div class="card-content" id="frontContent"></div>
+      </div>
+      <div class="face back">
+        <div class="card-content" id="backContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="event.stopPropagation();prevCard()">← Trước</button>
+    <button class="primary" onclick="event.stopPropagation();flipCard()">Lật thẻ</button>
+    <button onclick="event.stopPropagation();nextCard()">Tiếp →</button>
+  </div>
+  <div class="extra">
+    <button class="shuffle" onclick="event.stopPropagation();shuffleCards()">🔀 Trộn thẻ</button>
+  </div>
+</div>
+
+<script>
+const originalCards = [
+  {
+    "frontContext": "BÀI KHÓA 1: Nói về việc tập võ",
+    "frontLines": [
+      { "speaker": "東健:", "speech": "安同！安同！" },
+      { "speaker": "安同:", "speech": "東健！對不起，沒聽見你叫我。" },
+      { "speaker": "東健:", "speech": "音樂那麼吵，你當然聽不見。" },
+      { "speaker": "安同:", "speech": "有什麼事嗎？" },
+      { "speaker": "東健:", "speech": "沒事，只是一到學校門口，就看見你推著腳踏車走過來。" },
+      { "speaker": "安同:", "speech": "你下午要做什麼？" },
+      { "speaker": "東健:", "speech": "我要去體育館運動。對了，你現在還在學太極拳嗎？" },
+      { "speaker": "安同:", "speech": "是啊！我的師父說我有天分，學得不錯。" },
+      { "speaker": "東健:", "speech": "你師父是台灣人吧？他說中文你聽得懂嗎？" },
+      { "speaker": "安同:", "speech": "剛開始我都聽不懂，可是現在沒問題了。" },
+      { "speaker": "東健:", "speech": "太極拳難嗎？你學了多久了？" },
+      { "speaker": "安同:", "speech": "不太容易，而且要很早起來。我學了三個多月了，才學會了一點。" },
+      { "speaker": "東健:", "speech": "可是太極拳的動作看起來慢慢的，輕輕的，應該很輕鬆。" },
+      { "speaker": "安同:", "speech": "那些動作好像很容易，但是剛開始的時候，我早上常常累得起不來，腿也痛得走不了路。" },
+      { "speaker": "東健:", "speech": "那你怎麼還學得下去？" },
+      { "speaker": "安同:", "speech": "雖然很累，可是這是我的興趣。" },
+      { "speaker": "東健:", "speech": "你下午沒事吧？要不要跟我一起去運動？" },
+      { "speaker": "安同:", "speech": "好啊！我先去圖書館借書，下午再跟你去運動。" }
+    ],
+    "backLines": [
+      { "speaker": "東健:", "speech": "安同！安同！", "pinyin": "Āntóng! Āntóng!", "meaning": "An Đồng! An Đồng!" },
+      { "speaker": "安同:", "speech": "東健！對不起，沒聽見你叫我。", "pinyin": "Dōngjiàn! Duìbuqǐ, méi tīngjiàn nǐ jiào wǒ.", "meaning": "Đông Kiện! Xin lỗi, tôi không nghe thấy anh gọi tôi." },
+      { "speaker": "東健:", "speech": "音樂那麼吵，你當然聽不見。", "pinyin": "Yīnyuè nàme chǎo, nǐ dāngrán tīng bu jiàn.", "meaning": "Nhạc to thế, tất nhiên là cậu không nghe thấy rồi." },
+      { "speaker": "安同:", "speech": "有什麼事嗎？", "pinyin": "Yǒu shénme shì ma?", "meaning": "Có việc gì không?" },
+      { "speaker": "東健:", "speech": "沒事，只是一到學校門口，就看見你推著腳踏車走過來。", "pinyin": "Méishì, zhǐshì yí dào xuéxiào ménkǒu, jiù kànjiàn nǐ tuī zhe jiǎotàchē zǒu guòlái.", "meaning": "Không có gì, chỉ là vừa đến cổng trường thì nhìn thấy cậu dắt xe đạp đi tới." },
+      { "speaker": "安同:", "speech": "你下午要做什麼？", "pinyin": "Nǐ xiàwǔ yào zuò shénme?", "meaning": "Chiều nay cậu định làm gì?" },
+      { "speaker": "東健:", "speech": "我要去體育館運動。對了，你現在還在學太極拳嗎？", "pinyin": "Wǒ yào qù tǐyùguǎn yùndòng. Duìle, nǐ xiànzài hái zài xué tàijíquán ma?", "meaning": "Tớ đi đến phòng thể dục tập luyện. Đúng rồi, bây giờ cậu vẫn còn học Thái Cực Quyền à?" },
+      { "speaker": "安同:", "speech": "是啊！我的師父說我有天分，學得不錯。", "pinyin": "Shì a! Wǒ de shīfù shuō wǒ yǒu tiānfèn, xué de bùcuò.", "meaning": "Ừ! Sư phụ tớ bảo tớ có thiên phú, học cũng khá tốt." },
+      { "speaker": "東健:", "speech": "你師父是台灣人吧？他說中文你聽得懂嗎？", "pinyin": "Nǐ shīfù shì Táiwān rén ba? Tā shuō Zhōngwén nǐ tīng de dǒng ma?", "meaning": "Sư phụ cậu là người Đài Loan phải không? Ông ấy nói tiếng Trung cậu nghe có hiểu không?" },
+      { "speaker": "安同:", "speech": "剛開始我都聽不懂，可是現在沒問題了。", "pinyin": "Gāng kāishǐ wǒ dōu tīng bu dǒng, kěshì xiànzài méi wèntí le.", "meaning": "Mới đầu tớ đều nghe không hiểu, nhưng bây giờ thì không vấn đề gì rồi." },
+      { "speaker": "東健:", "speech": "太極拳難嗎？你學了多久了？", "pinyin": "Tàijíquán nán ma? Nǐ xué le duōjiǔ le?", "meaning": "Thái Cực Quyền khó không? Cậu học bao lâu rồi?" },
+      { "speaker": "安同:", "speech": "不太容易，而且要很早起來。我學了三個多月了，才學會了一點。", "pinyin": "Bú tài róngyì, érqiě yào hěn zǎo qǐlái. Wǒ xué le sān gè duō yuè le, cái xuéhuì le yìdiǎn.", "meaning": "Không dễ lắm, hơn nữa còn phải dậy rất sớm. Tớ học hơn ba tháng rồi mà mới chỉ biết một chút thôi." },
+      { "speaker": "東健:", "speech": "可是太極拳的動作看起來慢慢的，輕輕的，應該很輕鬆。", "pinyin": "Kěshì tàijíquán de dòngzuò kàn qǐlái mànman de, qīngqīng de, yīnggāi hěn qīngsōng.", "meaning": "Nhưng động tác Thái Cực Quyền nhìn chậm rãi, nhẹ nhàng, hẳn là rất thoải mái chứ." },
+      { "speaker": "安同:", "speech": "那些動作好像很容易，但是剛開始的時候，我早上常常累得起不來，腿也痛得走不了路。", "pinyin": "Nàxiē dòngzuò hǎoxiàng hěn róngyì, dànshì gāng kāishǐ de shíhòu, wǒ zǎoshang chángcháng lèi de qǐ bu lái, tuǐ yě tòng de zǒu bu liǎo lù.", "meaning": "Những động tác đó trông có vẻ dễ, nhưng lúc mới bắt đầu, sáng nào tớ cũng mệt đến mức không dậy nổi, chân cũng đau đến nỗi không đi được." },
+      { "speaker": "東健:", "speech": "那你怎麼還學得下去？", "pinyin": "Nà nǐ zěnme hái xué de xiàqù?", "meaning": "Thế sao cậu vẫn học tiếp được?" },
+      { "speaker": "安同:", "speech": "雖然很累，可是這是我的興趣。", "pinyin": "Suīrán hěn lèi, kěshì zhè shì wǒ de xìngqù.", "meaning": "Tuy rất mệt, nhưng đây là sở thích của tớ mà." },
+      { "speaker": "東健:", "speech": "你下午沒事吧？要不要跟我一起去運動？", "pinyin": "Nǐ xiàwǔ méishì ba? Yào bu yào gēn wǒ yìqǐ qù yùndòng?", "meaning": "Chiều nay cậu rảnh chứ? Có muốn đi tập luyện cùng tớ không?" },
+      { "speaker": "安同:", "speech": "好啊！我先去圖書館借書，下午再跟你去運動。", "pinyin": "Hǎo a! Wǒ xiān qù túshūguǎn jiè shū, xiàwǔ zài gēn nǐ qù yùndòng.", "meaning": "Được chứ! Tớ đến thư viện mượn sách đã, chiều sẽ đi tập với cậu." }
+    ]
+  },
+  {
+    "frontContext": "BÀI KHÓA 2: Lợi ích của việc tập võ",
+    "frontLines": [
+      { "speaker": "旁白:", "speech": "今天李東健跟馬安同在體育館運動的時候，安同一直跟他說學太極拳的好處，還問他有沒有興趣，下次練習的時候可以帶他一起去。" },
+      { "speaker": "旁白:", "speech": "東健想起安同剛開始學功夫的時候，常跟他抱怨，師父每次練習以前，都要大家先跑一千公尺，安同總是最後一個跑完，有的時候還跑不完。" },
+      { "speaker": "旁白:", "speech": "現在，東健發現安同的體力比三個月以前好多了，上了整天的課，安同還是很有精神。" },
+      { "speaker": "旁白:", "speech": "李東健本來以為學功夫要花很多時間，安同可能沒有時間念書了，但是安同為了多練習，每天一下課，就回宿舍念書、做功課。" },
+      { "speaker": "旁白:", "speech": "做完了功課，再去練習。" },
+      { "speaker": "旁白:", "speech": "雖然練習的時間不少，但是一點都沒影響安同的成績。" },
+      { "speaker": "旁白:", "speech": "李東健看馬安同學了太極拳以後，身體健康了，功課也進步了，覺得練太極拳的好處真不少，決定明天就跟安同說他也要學太極拳。" }
+    ],
+    "backLines": [
+      { "speaker": "旁白:", "speech": "今天李東健跟馬安同在體育館運動的時候，安同一直跟他說學太極拳的好處，還問他有沒有興趣，下次練習的時候可以帶他一起去。", "pinyin": "Jīntiān Lǐ Dōngjiàn gēn Mǎ Āntóng zài tǐyùguǎn yùndòng de shíhòu, Āntóng yìzhí gēn tā shuō xué tàijíquán de hǎochù, hái wèn tā yǒu méiyǒu xìngqù, xiàcì liànxí de shíhòu kěyǐ dài tā yìqǐ qù.", "meaning": "Hôm nay khi Lý Đông Kiện và Mã An Đồng đang tập luyện ở phòng thể dục, An Đồng cứ mãi nói với cậu ấy về lợi ích của việc học Thái Cực Quyền, còn hỏi cậu ấy có hứng thú không, lần sau lúc đi tập có thể dẫn cậu ấy đi cùng." },
+      { "speaker": "旁白:", "speech": "東健想起安同剛開始學功夫的時候，常跟他抱怨，師父每次練習以前，都要大家先跑一千公尺，安同總是最後一個跑完，有的時候還跑不完。", "pinyin": "Dōngjiàn xiǎngqǐ Āntóng gāng kāishǐ xué gōngfū de shíhòu, cháng gēn tā bàoyuàn, shīfù měicì liànxí yǐqián, dōu yào dàjiā xiān pǎo yìqiān gōngchǐ, Āntóng zǒngshì zuìhòu yígè pǎo wán, yǒude shíhòu hái pǎo bu wán.", "meaning": "Đông Kiện nhớ lại lúc An Đồng mới bắt đầu học võ, thường hay than phiền với cậu ấy rằng trước mỗi buổi tập, sư phụ đều bắt mọi người chạy 1000 mét trước, An Đồng luôn là người chạy cuối cùng, có lúc còn chạy không xong." },
+      { "speaker": "旁白:", "speech": "現在，東健發現安同的體力比三個月以前好多了，上了整天的課，安同還是很有精神。", "pinyin": "Xiànzài, Dōngjiàn fāxiàn Āntóng de tǐlì bǐ sān gè yuè yǐqián hǎo duō le, shàng le zhěngtiān de kè, Āntóng háishi hěn yǒu jīngshén.", "meaning": "Bây giờ, Đông Kiện phát hiện ra thể lực của An Đồng tốt hơn nhiều so với ba tháng trước, dù đã học cả ngày trời, An Đồng vẫn rất có tinh thần." },
+      { "speaker": "旁白:", "speech": "李東健本來以為學功夫要花很多時間，安同可能沒有時間念書了，但是安同為了多練習，每天一下課，就回宿舍念書、做功課。", "pinyin": "Lǐ Dōngjiàn běnlái yǐwéi xué gōngfū yào huā hěnduō shíjiān, Āntóng kěnéng méiyǒu shíjiān niànshū le, dànshì Āntóng wèile duō liànxí, měitiān yí xiàkè, jiù huí sùshè niànshū, zuò gōngkè.", "meaning": "Lý Đông Kiện vốn dĩ tưởng rằng học võ sẽ tốn rất nhiều thời gian, An Đồng có lẽ sẽ không còn thời gian học bài nữa, nhưng vì muốn luyện tập nhiều hơn, mỗi ngày tan học là An Đồng lại về ký túc xá đọc sách, làm bài tập." },
+      { "speaker": "旁白:", "speech": "做完了功課，再去練習。", "pinyin": "Zuò wán le gōngkè, zài qù liànxí.", "meaning": "Làm xong bài tập rồi mới đi tập luyện." },
+      { "speaker": "旁白:", "speech": "雖然練習的時間不少，但是一點都沒影響安同的成績。", "pinyin": "Suīrán liànxí de shíjiān bù shǎo, dànshì yìdiǎn dōu méi yǐngxiǎng Āntóng de chéngjì.", "meaning": "Tuy thời gian tập luyện không ít, nhưng hoàn toàn không ảnh hưởng đến thành tích học tập của An Đồng." },
+      { "speaker": "旁白:", "speech": "李東健看馬安同學了太極拳以後，身體健康了，功課也進步了，覺得練太極拳的好處真不少，決定明天就跟安同說他也要學太極拳。", "pinyin": "Lǐ Dōngjiàn kàn Mǎ Āntóng xué le tàijíquán yǐhòu, shēntǐ jiànkāng le, gōngkè yě jìnbù le, juéde liàn tàijíquán de hǎochù zhēn bù shǎo, juédìng míngtiān jiù gēn Āntóng shuō tā yě yào xué tàijíquán.", "meaning": "Sau khi nhìn thấy Mã An Đồng luyện tập Thái Cực Quyền, sức khỏe được cải thiện, kết quả học tập cũng tiến bộ hơn. Cậu nhận thấy rằng việc luyện tập Thái Cực Quyền mang lại rất nhiều lợi ích, nên đã quyết định ngày mai sẽ nói với An Đồng rằng mình cũng muốn học Thái Cực Quyền." }
+    ]
+  }
+];
+
+let cards = [...originalCards];
+let index = 0;
+let flipped = false;
+
+function render(){
+  const c = cards[index];
+  
+  let frontHtml = `<div class="context-title">${c.frontContext}</div><table class="dialogue-table">`;
+  c.frontLines.forEach(line => {
+    frontHtml += `
+      <tr>
+        <td class="speaker-col-front">${line.speaker}</td>
+        <td class="speech-col">${line.speech}</td>
+      </tr>`;
+  });
+  frontHtml += `</table>`;
+  document.getElementById('frontContent').innerHTML = frontHtml;
+
+  let backHtml = `<div class="context-title">${c.frontContext}</div><table class="dialogue-table">`;
+  c.backLines.forEach(line => {
+    backHtml += `
+      <tr>
+        <td class="speaker-col">${line.speaker}</td>
+        <td class="speech-col-back">
+          ${line.speech}
+          <div class="pinyin-block">${line.pinyin}</div>
+          <div class="meaning-text">${line.meaning}</div>
+        </td>
+      </tr>`;
+  });
+  backHtml += `</table>`;
+  document.getElementById('backContent').innerHTML = backHtml;
+
+  document.getElementById('progress').textContent = `Thẻ ${index+1} / ${cards.length}`;
+  document.getElementById('card').classList.toggle('flipped', flipped);
+}
+
+function flipCard(){
+  flipped = !flipped;
+  document.getElementById('card').classList.toggle('flipped', flipped);
+}
+
+function nextCard(){
+  index = (index + 1) % cards.length;
+  flipped = false; render();
+}
+
+function prevCard(){
+  index = (index - 1 + cards.length) % cards.length;
+  flipped = false; render();
+}
+
+function shuffleCards(){
+  for(let i=cards.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [cards[i],cards[j]]=[cards[j],cards[i]];
+  }
+  index=0; flipped=false; render();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') nextCard();
+  else if(e.key==='ArrowLeft') prevCard();
+  else if(e.key===' ' || e.key==='Enter'){
+    e.preventDefault();
+    flipCard();
+  }
+});
+
+render();
+</script>
+</body>
+</html>

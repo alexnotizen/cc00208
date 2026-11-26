@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BÀI 8 – NGỮ PHÁP - Flashcard</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; font-family:Arial,"Microsoft YaHei",sans-serif;
+  background:#fdfbf7;
+  display:flex; justify-content:center; color:#202124;
+}
+.app{width:min(860px,96vw); padding:30px 0 40px}
+h1{text-align:center;margin:0 0 15px;font-size:38.4px; font-weight: bold; color: #1e293b;}
+.progress{text-align:center;font-size:21.6px;color:#475569;margin-bottom:20px; font-weight: bold;}
+.card-wrap{perspective:1200px; cursor:pointer}
+.card{
+  width:100%; height:592px; position:relative; transform-style:preserve-3d;
+  transition:transform .55s ease;
+}
+.card.flipped{transform:rotateY(180deg)}
+.face{
+  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius:24px; background:white; box-shadow:0 15px 45px rgba(0,0,0,.15);
+  display:flex; flex-direction:column; padding:36px; border:3px solid #eee; overflow-y:auto;
+}
+.front{justify-content:flex-start; align-items:flex-start; text-align:left}
+.back{transform:rotateY(180deg); text-align:left; align-items:flex-start; justify-content:flex-start; padding-top:36px;}
+
+/* Hệ thống Highlight và Màu sắc phân cấp mặt trước */
+.formula-box {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-left: 5px solid #2563eb;
+  border-top: 1px solid #bfdbfe;
+  border-right: 1px solid #bfdbfe;
+  border-bottom: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-weight: bold;
+  padding: 10px 16px;
+  border-radius: 10px;
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  box-shadow: 0 2px 5px rgba(37, 99, 235, 0.08);
+}
+
+.hl-mark {
+  background-color: #fef08a;
+  color: #713f12;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border-bottom: 2px solid #eab308;
+}
+
+.zh-inline {
+  color: #1d4ed8;
+  font-weight: bold;
+  background-color: #f1f5f9;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid #cbd5e1;
+}
+
+.kw-teal {
+  color: #0f766e;
+  font-weight: bold;
+}
+
+.kw-indigo {
+  color: #4338ca;
+  font-weight: bold;
+}
+
+.note-box {
+  background-color: #fffbeb;
+  border-left: 4px solid #f59e0b;
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+  margin-top: 6px;
+  width: 100%;
+}
+
+/* Tiêu đề & Pinyin mặt trước */
+.zh-front { font-size: 2.16em; font-weight: bold; margin-bottom: 4px; line-height: 1.3; color: #dc2626; text-align: center; width: 100%; }
+.pinyin{
+  font-size:1.68em;
+  color:#64748b;
+  margin-bottom:14px;
+  font-weight:bold;
+  text-align:center;
+  width:100%;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed #e2e8f0;
+}
+
+/* Mặt sau */
+.zh-back { color: #2563eb; font-weight: bold; font-size: 1.55em; line-height: 1.25; display: block; margin-top: 10px; margin-bottom: 2px; }
+.pinyin-back { color: #666666; font-weight: bold; font-size: 1.12em; display: block; margin: 2px 0; }
+.vi-back { font-size: 1.12em; color: #333; display: block; margin-bottom: 8px; }
+
+.desc-front { font-size: 1.36em; color: #334155; margin: 4px 0; text-align: left; width: 100%; line-height: 1.55; }
+.desc{font-size: 1.25em; color: #333; margin: 0; text-align: left; width: 100%; line-height: 1.45;}
+
+.controls{display:flex;gap:20px;justify-content:center;margin-top:30px}
+button{
+  border:0;border-radius:20px;padding:20px 35px;font-size:26.4px;
+  cursor:pointer;background:#e9eef7;color:#233044; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,.1);
+}
+button.primary{background:#2563eb;color:white}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <h1 id="title">BÀI 8 – NGỮ PHÁP</h1>
+  <div class="progress" id="progress"></div>
+
+  <div class="card-wrap" id="cardWrap" onclick="flipCard()">
+    <div class="card" id="card">
+      <div class="face front" id="frontFace"></div>
+      <div class="face back" id="backFace"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="event.stopPropagation();prevCard()">← TRƯỚC</button>
+    <button class="primary" onclick="event.stopPropagation();flipCard()">LẬT THẺ</button>
+    <button onclick="event.stopPropagation();nextCard()">TIẾP →</button>
+  </div>
+</div>
+
+<script>
+const cards = [
+  {
+    f: "<div class='zh-front'>BỔ NGỮ KẾT QUẢ</div>" +
+       "<div class='zh-front'>見 懂 會 完</div>" +
+       "<div class='pinyin'>jiàn · dǒng · huì · wán</div>" +
+       "<div class='desc-front'>" +
+       "Một động từ, mang theo đằng sau một động từ/tính từ để thể hiện kết quả, thì phần động từ/tính từ mang theo này, gọi là <span class='hl-mark'>bổ ngữ kết quả</span>.<br>" +
+       "(Bổ ngữ là động từ/tính từ đi sau và bổ nghĩa cho động từ.)<br>" +
+       "Trong bài này, ta học 4 bổ ngữ kết quả là <span class='zh-inline'>見</span> <span class='zh-inline'>懂</span> <span class='zh-inline'>會</span> <span class='zh-inline'>完</span>" +
+       "<div class='formula-box'>Động từ + 見</div>" +
+       "… <span class='kw-teal'>thấy, …phải</span>" +
+       "<div class='formula-box'>Động từ + 懂</div>" +
+       "… <span class='kw-teal'>hiểu</span>" +
+       "<div class='formula-box'>Động từ + 會</div>" +
+       "… <span class='kw-teal'>được (đã nắm được một kĩ năng nào đó thông qua học tập)</span>" +
+       "<div class='formula-box'>Động từ + 完</div>" +
+       "… <span class='kw-teal'>xong</span>" +
+       "<div class='note-box'>" +
+       "<span class='kw-indigo'>Lưu ý: Phân biệt có 見 và không có 見</span><br>" +
+       "<span class='zh-inline'>我沒聽他說話。</span><br>" +
+       "(Tôi không nghe anh ấy nói) <span class='hl-mark'>tôi không để ý/không lắng nghe</span><br>" +
+       "<span class='zh-inline'>我沒聽見他說話。</span><br>" +
+       "(Tôi không nghe thấy anh ấy nói) <span class='hl-mark'>vì âm thanh không đến tai tôi.</span><br><br>" +
+       "<span class='kw-indigo'>Phủ định:</span> dùng <span class='zh-inline'>沒</span><br>" +
+       "<span class='kw-indigo'>Câu hỏi:</span> <span class='zh-inline'>了沒有？</span> <span class='zh-inline'>了嗎？</span>" +
+       "</div>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>聽見聲音</span><br><span class='pinyin-back'>Tīngjiàn shēngyīn</span><span class='vi-back'>(Nghe thấy âm thanh)</span>" +
+       "<span class='zh-back'>看見東西</span><br><span class='pinyin-back'>Kànjiàn dōngxi</span><span class='vi-back'>(Nhìn thấy đồ vật)</span>" +
+       "<span class='zh-back'>碰見人</span><br><span class='pinyin-back'>Pèngjiàn rén</span><span class='vi-back'>(Gặp thấy người)</span>" +
+       "<span class='zh-back'>遇見一個朋友</span><br><span class='pinyin-back'>Yùjiàn yí gè péngyǒu</span><span class='vi-back'>(Gặp được một người bạn)</span>" +
+       "<span class='zh-back'>聞見什麼味兒</span><br><span class='pinyin-back'>Wénjiàn shénme wèir</span><span class='vi-back'>(Ngửi thấy mùi gì đó)</span>" +
+       "<span class='zh-back'>學會說漢語</span><br><span class='pinyin-back'>Xuéhuì shuō Hànyǔ</span><span class='vi-back'>(Học nói được tiếng Hán)</span>" +
+       "<span class='zh-back'>學會寫漢字</span><br><span class='pinyin-back'>Xuéhuì xiě Hànzì</span><span class='vi-back'>(Học viết được chữ Hán)</span>" +
+       "<span class='zh-back'>學會開汽車</span><br><span class='pinyin-back'>Xuéhuì kāi qìchē</span><span class='vi-back'>(Học lái được ô tô)</span>" +
+       "<span class='zh-back'>學會唱京劇</span><br><span class='pinyin-back'>Xuéhuì chàng Jīngjù</span><span class='vi-back'>(Học được hát kinh kịch)</span>" +
+       "<span class='zh-back'>教會每一個同學</span><br><span class='pinyin-back'>Jiāohuì měi yí gè tóngxué</span><span class='vi-back'>(Dạy được từng em)</span>" +
+       "<span class='zh-back'>看懂課文</span><br><span class='pinyin-back'>Kàndǒng kèwén</span><span class='vi-back'>(Hiểu được bài khóa)</span>" +
+       "<span class='zh-back'>讀懂小說</span><br><span class='pinyin-back'>Dúdǒng xiǎoshuō</span><span class='vi-back'>(Đọc hiểu tiểu thuyết)</span>" +
+       "<span class='zh-back'>聽懂了你的話</span><br><span class='pinyin-back'>Tīngdǒng le nǐ de huà</span><span class='vi-back'>(Nghe hiểu lời bạn nói)</span>" +
+       "<span class='zh-back'>昨天我在夜市看見小美了。</span><br><span class='pinyin-back'>Zuótiān wǒ zài yèshì kànjiàn Xiǎoměi le.</span><span class='vi-back'>(Hôm qua tôi đã nhìn thấy Tiểu Mỹ ở chợ đêm.)</span>" +
+       "<span class='zh-back'>你說的，我都聽見了。</span><br><span class='pinyin-back'>Nǐ shuō de, wǒ dōu tīngjiàn le.</span><span class='vi-back'>(Những gì bạn nói, tôi đều nghe thấy rồi.)</span>" +
+       "<span class='zh-back'>做完作业</span><br><span class='pinyin-back'>Zuòwán zuòyè</span><span class='vi-back'>(Làm xong bài tập)</span>" +
+       "<span class='zh-back'>看完电影</span><br><span class='pinyin-back'>Kànwán diànyǐng</span><span class='vi-back'>(Xem xong phim)</span>" +
+       "<span class='zh-back'>吃完晚饭</span><br><span class='pinyin-back'>Chīwán wǎnfàn</span><span class='vi-back'>(Ăn xong bữa tối)</span>" +
+       "<span class='zh-back'>打扫完房间</span><br><span class='pinyin-back'>Dǎsǎowán fángjiān</span><span class='vi-back'>(Dọn dẹp xong phòng)</span>" +
+       "<span class='zh-back'>学完第四课</span><br><span class='pinyin-back'>Xuéwán dìsì kè</span><span class='vi-back'>(Học xong bài bốn)</span>" +
+       "<span class='zh-back'>考完综合课</span><br><span class='pinyin-back'>Kǎowán zōnghé kè</span><span class='vi-back'>(Thi xong môn tổng hợp)</span>" +
+       "<span class='zh-back'>他们已经喝完咖啡了。</span><br><span class='pinyin-back'>Tāmen yǐjīng hēwán kāfēi le.</span><span class='vi-back'>(Họ đã uống xong cà phê rồi.)</span>" +
+       "<span class='zh-back'>他跟老師說的英文，你聽得懂嗎？</span><br><span class='pinyin-back'>Tā gēn lǎoshī shuō de Yīngwén, nǐ tīngdedǒng ma?</span><span class='vi-back'>(Bạn có hiểu tiếng Anh mà anh ấy nói với thầy giáo không?)</span>" +
+       "<span class='zh-back'>你的中文進步了很多。你說的中文我都聽懂了。</span><br><span class='pinyin-back'>Nǐ de Zhōngwén jìnbù le hěn duō. Nǐ shuō de Zhōngwén wǒ dōu tīngdǒng le.</span><span class='vi-back'>(Tiếng Trung của bạn tiến bộ rất nhiều. Tôi đều nghe hiểu những gì bạn nói.)</span>" +
+       "<span class='zh-back'>那些資料我得再看看，昨天我沒看懂／沒聽懂。</span><br><span class='pinyin-back'>Nàxiē zīliào wǒ děi zài kànkan, zuótiān wǒ méi kàndǒng / méi tīngdǒng.</span><span class='vi-back'>(Những tài liệu đó tôi phải xem lại, hôm qua tôi không đọc hiểu / không nghe hiểu.)</span>" +
+       "<span class='zh-back'>那個法國電影，你看懂了沒有？</span><br><span class='pinyin-back'>Nà gè Fǎguó diànyǐng, nǐ kàndǒng le méiyǒu?</span><span class='vi-back'>(Bộ phim Pháp đó, bạn có xem hiểu không?)</span>" +
+       "<span class='zh-back'>我在大學的時候學會怎麼開車。</span><br><span class='pinyin-back'>Wǒ zài dàxué de shíhòu xuéhuì zěnme kāichē.</span><span class='vi-back'>(Hồi đại học tôi đã học được cách lái xe.)</span>" +
+       "<span class='zh-back'>只有一個鐘頭的課，老師要教會學生怎麼寫書法很難。</span><br><span class='pinyin-back'>Zhǐyǒu yí gè zhōngtóu de kè, lǎoshī yào jiāohuì xuéshēng zěnme xiě shūfǎ hěn nán.</span><span class='vi-back'>(Chỉ một tiết một tiếng, thầy muốn dạy cho học sinh biết viết thư pháp thì rất khó.)</span>" +
+       "<span class='zh-back'>學生學會了用中文介紹自己。</span><br><span class='pinyin-back'>Xuéshēng xuéhuì le yòng Zhōngwén jièshào zìjǐ.</span><span class='vi-back'>(Học sinh đã học được cách giới thiệu bản thân bằng tiếng Trung.)</span>" +
+       "<span class='zh-back'>我學游泳只學了一個禮拜，還沒學會。</span><br><span class='pinyin-back'>Wǒ xué yóuyǒng zhǐ xué le yí gè lǐbài, hái méi xuéhuì.</span><span class='vi-back'>(Tôi học bơi mới một tuần, vẫn chưa học được.)</span>" +
+       "<span class='zh-back'>寫字不難，很快就能學會了。</span><br><span class='pinyin-back'>Xiězì bù nán, hěn kuài jiù néng xuéhuì le.</span><span class='vi-back'>(Viết chữ không khó, rất nhanh là có thể học được.)</span>" +
+       "<span class='zh-back'>他一個星期就學會了五十個字。</span><br><span class='pinyin-back'>Tā yí gè xīngqī jiù xuéhuì le wǔshí gè zì.</span><span class='vi-back'>(Anh ấy chỉ trong một tuần đã học được 50 chữ.)</span>" +
+       "<span class='zh-back'>你借給我的書，我都看完了。</span><br><span class='pinyin-back'>Nǐ jiègěi wǒ de shū, wǒ dōu kànwán le.</span><span class='vi-back'>(Sách bạn cho tôi mượn, tôi đều đọc xong rồi.)</span>" +
+       "<span class='zh-back'>這個月的薪水，我都用完了。</span><br><span class='pinyin-back'>Zhè gè yuè de xīnshuǐ, wǒ dōu yòngwán le.</span><span class='vi-back'>(Lương tháng này, tôi đều dùng hết rồi.)</span>" +
+       "<span class='zh-back'>一千公尺我跑得完。</span><br><span class='pinyin-back'>Yìqiān gōngchǐ wǒ pǎodedǒng / pǎodewán.</span><span class='vi-back'>(1000 mét tôi chạy hết nổi.)</span>" +
+       "<span class='zh-back'>別買水果了，家裡的還沒吃完呢！</span><br><span class='pinyin-back'>Bié mǎi shuǐguǒ le, jiālǐ de hái méi chīwán ne!</span><span class='vi-back'>(Đừng mua trái cây nữa, ở nhà còn chưa ăn hết kìa!)</span>" +
+       "<span class='zh-back'>我還沒說完，可以再給我一點時間嗎？</span><br><span class='pinyin-back'>Wǒ hái méi shuōwán, kěyǐ zài gěi wǒ yìdiǎn shíjiān ma?</span><span class='vi-back'>(Tôi chưa nói xong, có thể cho tôi thêm chút thời gian không?)</span>" +
+       "<span class='zh-back'>他工作沒做完，就去花蓮旅行了，所以老闆很不高興。</span><br><span class='pinyin-back'>Tā gōngzuò méi zuòwán, jiù qù Huālián lǚxíng le, suǒyǐ lǎobǎn hěn bù gāoxìng.</span><span class='vi-back'>(Anh ấy chưa làm xong việc đã đi du lịch Hoa Liên, nên sếp rất không vui.)</span>" +
+       "<span class='zh-back'>你是不是考完試了？</span><br><span class='pinyin-back'>Nǐ shìbúshì kǎowán shì le?</span><span class='vi-back'>(Bạn thi xong rồi phải không?)</span>" +
+       "</div>"
+  },
+  {
+    f: "<div class='zh-front'>BỔ NGỮ KHẢ NĂNG</div>" +
+       "<div class='zh-front'>得 / 不</div>" +
+       "<div class='pinyin'>de / bù</div>" +
+       "<div class='desc-front'>" +
+       "<span class='kw-indigo'>Cấu tạo:</span> Chèn <span class='zh-inline'>得</span> hoặc <span class='zh-inline'>不</span> vào giữa động từ và bổ ngữ kết quả (hoặc bổ ngữ chỉ hướng)." +
+       "<div class='formula-box'>Động + 得 + Bổ ngữ + Động + 不 Bổ ngữ</div>" +
+       "<span class='kw-teal'>Tác dụng:</span> Diễn tả <span class='hl-mark'>khả năng/tiềm năng đạt được một kết quả nào đó trong tương lai hoặc hiện tại</span> (có làm được hay không)<br>" +
+       "Khác với <span class='zh-inline'>沒 + V + Bổ ngữ</span> (miêu tả một sự thật là kết quả đã không xảy ra trong quá khứ)." +
+       "<div class='note-box'>" +
+       "<span class='kw-indigo'>Lưu ý quan trọng — phân biệt với bổ ngữ kết quả</span><br>" +
+       "<span class='hl-mark'>沒 V₁V₂</span> = kết quả đã không đạt được (sự thật).<br>" +
+       "<span class='hl-mark'>V₁ 不 V₂</span> = không có khả năng đạt được kết quả (năng lực/điều kiện).<br>" +
+       "<span class='zh-inline'>我沒看見那個人從七樓走上來。</span><br>" +
+       "(Tôi đã không thấy người đó từ tầng 7 đi lên — vì lúc đó tôi không nhìn.)<br>" +
+       "<span class='zh-inline'>我在十樓，所以看不見七樓的人。</span><br>" +
+       "(Tôi ở tầng 10, nên không thể thấy người ở tầng 7 — vì khoảng cách.)" +
+       "</div>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>我看得懂中國電影。</span><br><span class='pinyin-back'>Wǒ kàndedǒng Zhōngguó diànyǐng.</span><span class='vi-back'>(Tôi xem hiểu phim Trung Quốc.)</span>" +
+       "<span class='zh-back'>垃圾車的音樂雖然很小，但是我聽得見。</span><br><span class='pinyin-back'>Lèsèchē de yīnyuè suīrán hěn xiǎo, dànshì wǒ tīngdejiàn.</span><span class='vi-back'>(Nhạc xe rác tuy nhỏ, nhưng tôi nghe thấy.)</span>" +
+       "<span class='zh-back'>早上八點，我當然起得來。</span><br><span class='pinyin-back'>Zǎoshang bā diǎn, wǒ dāngrán qǐdelái.</span><span class='vi-back'>(8 giờ sáng, tất nhiên tôi dậy được.)</span>" +
+       "<span class='zh-back'>師父教的這個動作很容易，每個人都學得會。</span><br><span class='pinyin-back'>Shīfu jiāo de zhè gè dòngzuò hěn róngyì, měi gè rén dōu xuédehuì.</span><span class='vi-back'>(Động tác sư phụ dạy rất dễ, ai cũng học được.)</span>" +
+       "<span class='zh-back'>我認識他，但是他的名字我想不起來。</span><br><span class='pinyin-back'>Wǒ rènshì tā, dànshì tā de míngzì wǒ xiǎngbuqǐlái.</span><span class='vi-back'>(Tôi biết anh ấy, nhưng tên anh ấy tôi không nhớ ra được.)</span>" +
+       "<span class='zh-back'>夜市太吵了，他聽不見我叫他。</span><br><span class='pinyin-back'>Yèshì tài chǎo le, tā tīngbujiàn wǒ jiào tā.</span><span class='vi-back'>(Chợ đêm ồn quá, anh ấy không nghe thấy tôi gọi.)</span>" +
+       "<span class='zh-back'>半夜三點太早了，誰也起不來。</span><br><span class='pinyin-back'>Bànyè sān diǎn tài zǎo le, shéi yě qǐbulái.</span><span class='vi-back'>(3 giờ sáng sớm quá, ai cũng không dậy nổi.)</span>" +
+       "<span class='zh-back'>老師上課，你聽得懂聽不懂？</span><br><span class='pinyin-back'>Lǎoshī shàngkè, nǐ tīngdedǒng tīngbudǒng?</span><span class='vi-back'>(Thầy giảng bài, bạn nghe hiểu không?)</span>" +
+       "<span class='zh-back'>廣告上的字那麼小，你是不是看不見？</span><br><span class='pinyin-back'>Guǎnggào shàng de zì nàme xiǎo, nǐ shìbúshì kànbujiàn?</span><span class='vi-back'>(Chữ trên quảng cáo nhỏ vậy, bạn có phải không nhìn thấy không?)</span>" +
+       "<span class='zh-back'>只有一個星期，他們學得會學不會一百個漢字？</span><br><span class='pinyin-back'>Zhǐyǒu yí gè xīngqī, tāmen xuédehuì xuébuhuì yìbǎi gè Hànzì?</span><span class='vi-back'>(Chỉ một tuần, họ có học được 100 chữ Hán không?)</span>" +
+       "<span class='zh-back'>我的中文不太好，看不懂中文報紙。</span><br><span class='pinyin-back'>Wǒ de Zhōngwén bú tài hǎo, kànbudǒng Zhōngwén bàozhǐ.</span><span class='vi-back'>(Tiếng Trung của tôi không tốt lắm, không đọc hiểu báo tiếng Trung.)</span>" +
+       "<span class='zh-back'>太難了，我真的學不會。</span><br><span class='pinyin-back'>Tài nán le, wǒ zhēn de xuébuhuì.</span><span class='vi-back'>(Khó quá, tôi thật sự không học được.)</span>" +
+       "<span class='zh-back'>那幾個外國人說的英文你聽得懂嗎？</span><br><span class='pinyin-back'>Nà jǐ gè wàiguórén shuō de Yīngwén nǐ tīngdedǒng ma?</span><span class='vi-back'>(Tiếng Anh mà mấy người nước ngoài kia nói, bạn có nghe hiểu không?)</span>" +
+       "<span class='zh-back'>我學過幾年英文，他們說的我應該聽得懂。</span><br><span class='pinyin-back'>Wǒ xuéguò jǐ nián Yīngwén, tāmen shuō de wǒ yīnggāi tīngdedǒng.</span><span class='vi-back'>(Tôi đã học tiếng Anh vài năm, những gì họ nói chắc tôi nghe hiểu được.)</span>" +
+       "<span class='zh-back'>現在已經三點了，早上六點你起得來嗎？</span><br><span class='pinyin-back'>Xiànzài yǐjīng sān diǎn le, zǎoshang liù diǎn nǐ qǐdelái ma?</span><span class='vi-back'>(Bây giờ đã ba giờ rồi, sáu giờ sáng bạn có dậy nổi không?)</span>" +
+       "<span class='zh-back'>起得來，我習慣了。</span><br><span class='pinyin-back'>Qǐdelái, wǒ xíguàn le.</span><span class='vi-back'>(Dậy nổi, tôi quen rồi.)</span>" +
+       "<span class='zh-back'>音樂太吵了，我聽不見。</span><br><span class='pinyin-back'>Yīnyuè tài chǎo le, wǒ tīngbujiàn.</span><span class='vi-back'>(Nhạc ồn quá, tôi không nghe thấy.)</span>" +
+       "</div>"
+  },
+  {
+    f: "<div class='zh-front'>BỔ NGỮ KHẢ NĂNG了</div>" +
+       "<div class='zh-front'>了</div>" +
+       "<div class='pinyin'>liǎo (kham được)</div>" +
+       "<div class='desc-front'>" +
+       "<span class='zh-inline'>了</span> <span class='kw-teal'>liǎo (kham được)</span> là bổ ngữ khả năng, <span class='hl-mark'>chỉ dùng trong mẫu câu tiềm năng (Động từ得/不了)</span>. Nó diễn tả việc có thể đạt được kết quả hay không." +
+       "<div class='formula-box'>Động từ + 得了 + Động từ + 不了</div>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>這碗牛肉麵，我一個人吃得了。</span><br><span class='pinyin-back'>Zhè wǎn niúròumiàn, wǒ yí gè rén chīdeliǎo.</span><span class='vi-back'>(Bát mì bò này, một mình tôi ăn hết được.)</span>" +
+       "<span class='zh-back'>這麼多書，我拿不了。</span><br><span class='pinyin-back'>Zhème duō shū, wǒ nábuliǎo.</span><span class='vi-back'>(Nhiều sách vậy, tôi cầm không nổi.)</span>" +
+       "<span class='zh-back'>颱風來了，今天晚上的喜宴我們去不了了。</span><br><span class='pinyin-back'>Táifēng lái le, jīntiān wǎnshang de xǐyàn wǒmen qùbuliǎo le.</span><span class='vi-back'>(Bão đến rồi, tiệc cưới tối nay chúng tôi không đi được nữa.)</span>" +
+       "<span class='zh-back'>到現在我還忘不了第一個女朋友。</span><br><span class='pinyin-back'>Dào xiànzài wǒ hái wàngbuliǎo dì yī gè nǚpéngyǒu.</span><span class='vi-back'>(Đến giờ tôi vẫn không quên được người yêu đầu tiên.)</span>" +
+       "<span class='zh-back'>還要走半個小時，你走得了走不了？</span><br><span class='pinyin-back'>Hái yào zǒu bàn gè xiǎoshí, nǐ zǒudeliǎo zǒubuliǎo?</span><span class='vi-back'>(Còn phải đi nửa tiếng, bạn đi nổi không?)</span>" +
+       "<span class='zh-back'>我們點了五個菜，吃得了吃不了？</span><br><span class='pinyin-back'>Wǒmen diǎn le wǔ gè cài, chīdeliǎo chībuliǎo?</span><span class='vi-back'>(Chúng ta gọi năm món, ăn hết nổi không?)</span>" +
+       "<span class='zh-back'>雪這麼大，今天我們到得了山上嗎？</span><br><span class='pinyin-back'>Xuě zhème dà, jīntiān wǒmen dàodeliǎo shānshàng ma?</span><span class='vi-back'>(Tuyết to vậy, hôm nay chúng ta lên được núi không?)</span>" +
+       "<span class='zh-back'>我們騎腳踏車去，一個小時到得了嗎？——太遠了，一個小時到不了。</span><br><span class='pinyin-back'>Wǒmen qí jiǎotàchē qù, yí gè xiǎoshí dàodeliǎo ma? —— Tài yuǎn le, yí gè xiǎoshí dàobuliǎo.</span><span class='vi-back'>(Chúng ta đạp xe đi, một tiếng có tới được không? —— Xa quá, một tiếng không tới được.)</span>" +
+       "<span class='zh-back'>媽，妳不需要給我那麼多錢，我用不了。</span><br><span class='pinyin-back'>Mā, nǐ bù xūyào gěi wǒ nàme duō qián, wǒ yòngbuliǎo.</span><span class='vi-back'>(Mẹ ơi, mẹ không cần cho con nhiều tiền thế đâu, con dùng không hết đâu.)</span>" +
+       "<span class='zh-back'>工作還沒做完，現在我還走不了。</span><br><span class='pinyin-back'>Gōngzuò hái méi zuòwán, xiànzài wǒ hái zǒubuliǎo.</span><span class='vi-back'>(Công việc vẫn chưa làm xong, bây giờ tôi vẫn chưa đi được.)</span>" +
+       "<span class='zh-back'>媽，菜太多了，我吃不了。</span><br><span class='pinyin-back'>Mā, cài tài duō le, wǒ chībuliǎo.</span><span class='vi-back'>(Mẹ ơi, nhiều đồ ăn quá, con ăn không hết đâu.)</span>" +
+       "<span class='zh-back'>颱風來了，我們想去，可是去不了。</span><br><span class='pinyin-back'>Táifēng lái le, wǒmen xiǎng qù, kěshì qùbuliǎo.</span><span class='vi-back'>(Bão đến rồi, chúng ta muốn đi, nhưng không đi được.)</span>" +
+       "</div>"
+  },
+  {
+    f: "<div class='zh-front'>ĐẾN MỨC…</div>" +
+       "<div class='zh-front'>TÍNH TỪ + 得 + BỔ NGỮ KHẢ NĂNG</div>" +
+       "<div class='pinyin'>xíngróngcí + de + kěnéng bǔyǔ</div>" +
+       "<div class='desc-front'>" +
+       "<div class='formula-box'>TÍNH TỪ + 得 + BỔ NGỮ KHẢ NĂNG</div>" +
+       "Diễn tả mức độ kết quả của tính chất đó. <span class='hl-mark'>Thường dùng để cường điệu, phóng đại.</span>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>A: 在台灣上館子很貴嗎？</span><br><span class='pinyin-back'>A: Zài Táiwān shàng guǎnzi hěn guì ma?</span><span class='vi-back'>(Ở Đài Loan ăn nhà hàng đắt lắm không?)</span>" +
+       "<span class='zh-back'>B: 一點也不貴，便宜得學生也吃得起。</span><br><span class='pinyin-back'>B: Yìdiǎn yě bù guì, piányi de xuéshēng yě chīdeqǐ.</span><span class='vi-back'>(Chẳng đắt tí nào, rẻ đến nỗi sinh viên cũng ăn nổi.)</span>" +
+       "<span class='zh-back'>A: 你怎麼了？</span><br><span class='pinyin-back'>A: Nǐ zěnme le?</span><span class='vi-back'>(Cậu làm sao thế?)</span>" +
+       "<span class='zh-back'>B: 天氣太熱了，熱得我不想動。</span><br><span class='pinyin-back'>B: Tiānqì tài rè le, rè de wǒ bù xiǎng dòng.</span><span class='vi-back'>(Trời nóng quá, nóng đến nỗi tôi không muốn động đậy.)</span>" +
+       "<span class='zh-back'>A: 做這道菜很難吧！</span><br><span class='pinyin-back'>A: Zuò zhè dào cài hěn nán ba!</span><span class='vi-back'>(Làm món này khó lắm nhỉ!)</span>" +
+       "<span class='zh-back'>B: 不難，做這道菜容易得像吃蛋糕一樣。</span><br><span class='pinyin-back'>B: Bù nán, zuò zhè dào cài róngyì de xiàng chī dàngāo yíyàng.</span><span class='vi-back'>(Không khó, làm món này dễ đến nỗi giống như ăn bánh vậy.)</span>" +
+       "<span class='zh-back'>A: 你看！那個人好帥喔！</span><br><span class='pinyin-back'>A: Nǐ kàn! Nà gè rén hǎo shuài ō!</span><span class='vi-back'>(Nhìn kìa! Người kia đẹp trai quá!)</span>" +
+       "<span class='zh-back'>B: 是啊！他帥得大家一直看他。</span><br><span class='pinyin-back'>B: Shì a! Tā shuài de dàjiā yìzhí kàn tā.</span><span class='vi-back'>(Đúng vậy! Anh ấy đẹp trai đến nỗi mọi người cứ nhìn mãi.)</span>" +
+       "<span class='zh-back'>A: 你們昨天去的餐廳怎麼樣？</span><br><span class='pinyin-back'>A: Nǐmen zuótiān qù de cāntīng zěnmeyàng?</span><span class='vi-back'>(Nhà hàng hôm qua các cậu đi thế nào?)</span>" +
+       "<span class='zh-back'>B: 菜好難吃，難吃得請我吃我也不吃。</span><br><span class='pinyin-back'>B: Cài hǎo nánchī, nánchī de qǐng wǒ chī wǒ yě bù chī.</span><span class='vi-back'>(Đồ ăn dở tệ, dở đến nỗi mời tôi ăn tôi cũng không ăn.)</span>" +
+       "<span class='zh-back'>我常常累得起不來，腿也痛得走不了路。</span><br><span class='pinyin-back'>Wǒ chángcháng lèi de qǐbulái, tuǐ yě tòng de zǒubuliǎo lù.</span><span class='vi-back'>(Tôi thường mệt đến mức không dậy nổi, chân cũng đau đến mức không đi nổi.)</span>" +
+       "<span class='zh-back'>天氣冷得很多人不想去上班。</span><br><span class='pinyin-back'>Tiānqì lěng de hěn duō rén bù xiǎng qù shàngbān.</span><span class='vi-back'>(Trời lạnh đến mức nhiều người không muốn đi làm.)</span>" +
+       "<span class='zh-back'>夜市裡到處都是人，熱鬧得像過年。</span><br><span class='pinyin-back'>Yèshì lǐ dàochù dōu shì rén, rènao de xiàng guònián.</span><span class='vi-back'>(Chợ đêm đâu đâu cũng là người, náo nhiệt như Tết.)</span>" +
+       "<span class='zh-back'>林教授的演講，複雜得我聽不懂。</span><br><span class='pinyin-back'>Lín jiàoshòu de yǎnjiǎng, fùzá de wǒ tīngbudǒng.</span><span class='vi-back'>(Bài giảng của giáo sư Lâm phức tạp đến mức tôi nghe không hiểu.)</span>" +
+       "<span class='zh-back'>他去夜市買了很多東西，多得拿不了。</span><br><span class='pinyin-back'>Tā qù yèshì mǎi le hěn duō dōngxi, duō de nábuliǎo.</span><span class='vi-back'>(Anh ấy đi chợ đêm mua nhiều đồ đến mức cầm không nổi.)</span>" +
+       "<span class='zh-back'>他腿痛得跑不完一百公尺。</span><br><span class='pinyin-back'>Tā tuǐ tòng de pǎobuwán yìbǎi gōngchǐ.</span><span class='vi-back'>(Chân anh ấy đau đến mức chạy không hết 100 mét.)</span>" +
+       "<span class='zh-back'>你是不是累得走不了了？</span><br><span class='pinyin-back'>Nǐ shìbúshì lèi de zǒubuliǎo le?</span><span class='vi-back'>(Bạn có phải mệt đến mức không đi nổi rồi không?)</span>" +
+       "<span class='zh-back'>不難，做這個菜容易得像吃蛋糕一樣。</span><br><span class='pinyin-back'>Bù nán, zuò zhè gè cài róngyì de xiàng chī dàngāo yíyàng.</span><span class='vi-back'>(Không khó, làm món này dễ như ăn bánh vậy.)</span>" +
+       "<span class='zh-back'>是啊！他帥得大家一直看他。</span><br><span class='pinyin-back'>Shì a! Tā shuài de dàjiā yìzhí kàn tā.</span><span class='vi-back'>(Đúng vậy! Anh ấy đẹp trai đến nỗi mọi người cứ nhìn anh ấy mãi.)</span>" +
+       "<span class='zh-back'>他們的菜好難吃，難吃得請我吃我也不吃。</span><br><span class='pinyin-back'>Tāmen de cài hǎo nánchī, nánchī de qǐng wǒ chī wǒ yě bù chī.</span><span class='vi-back'>(Món ăn của họ dở tệ, dở đến nỗi mời tôi ăn tôi cũng không ăn.)</span>" +
+       "<span class='zh-back'>這碗湯辣得不得了，辣得我喝不完。</span><br><span class='pinyin-back'>Zhè wǎn tāng là de bùdéliǎo, là de wǒ hēbuwán.</span><span class='vi-back'>(Bát canh này cay khủng khiếp, cay đến mức tôi uống không hết.)</span>" +
+       "<span class='zh-back'>我真的很累，腿痛得走不了。</span><br><span class='pinyin-back'>Wǒ zhēn de hěn lèi, tuǐ tòng de zǒubuliǎo.</span><span class='vi-back'>(Tôi thật sự rất mệt, chân đau đến mức không đi nổi.)</span>" +
+       "<span class='zh-back'>書多得我念不完。</span><br><span class='pinyin-back'>Shū duō de wǒ niànbuwán.</span><span class='vi-back'>(Sách nhiều đến mức tôi đọc không hết.)</span>" +
+       "<span class='zh-back'>我今天累得起不來。</span><br><span class='pinyin-back'>Wǒ jīntiān lèi de qǐbulái.</span><span class='vi-back'>(Hôm nay tôi mệt đến mức không dậy nổi.)</span>" +
+       "<span class='zh-back'>工作多得我做不完。</span><br><span class='pinyin-back'>Gōngzuò duō de wǒ zuòbuwán.</span><span class='vi-back'>(Công việc nhiều đến mức tôi làm không hết.)</span>" +
+       "<span class='zh-back'>天氣太冷，冷得我不想出去。</span><br><span class='pinyin-back'>Tiānqì tài lěng, lěng de wǒ bù xiǎng chūqù.</span><span class='vi-back'>(Trời lạnh quá, lạnh đến mức tôi không muốn ra ngoài.)</span>" +
+       "<span class='zh-back'>菜太多了，多得我吃不完。</span><br><span class='pinyin-back'>Cài tài duō le, duō de wǒ chībuwán.</span><span class='vi-back'>(Món ăn nhiều quá, nhiều đến mức tôi ăn không hết.)</span>" +
+       "<span class='zh-back'>書太舊，舊得我看不下去。</span><br><span class='pinyin-back'>Shū tài jiù, jiù de wǒ kànbuxiàqù.</span><span class='vi-back'>(Sách cũ quá, cũ đến mức tôi không đọc tiếp nổi.)</span>" +
+       "<span class='zh-back'>芒果很甜，甜得我多吃了好幾個。</span><br><span class='pinyin-back'>Mángguǒ hěn tián, tián de wǒ duō chī le hǎo jǐ gè.</span><span class='vi-back'>(Xoài rất ngọt, ngọt đến mức tôi ăn thêm mấy quả.)</span>" +
+       "</div>"
+  },
+  {
+    f: "<div class='zh-front'>TIẾP TỤC</div>" +
+       "<div class='zh-front'>下去</div>" +
+       "<div class='pinyin'>xiàqù</div>" +
+       "<div class='desc-front'>" +
+       "<span class='zh-inline'>下去</span> là bổ ngữ chỉ thời gian gắn sau động từ hành động, mang nghĩa <span class='hl-mark'>tiếp tục, làm tiếp</span>.<br>" +
+       "Khi <span class='zh-inline'>下去</span> kết hợp với động từ có mang đối tượng của hành động, <span class='kw-teal'>tân ngữ phải đưa lên trước hoặc lược bỏ (nếu ngữ cảnh rõ)</span>." +
+       "<div class='note-box'>" +
+       "<span class='zh-inline'>這個工作，我想一直做下去。</span><br>" +
+       "(Đúng — tân ngữ đưa lên trước)<br>" +
+       "<span class='zh-inline'>我想一直做下去這個工作了。</span><br>" +
+       "(Sai — không được để tân ngữ sau <span class='zh-inline'>下去</span>)<br>" +
+       "<span class='zh-inline'>雖然很累，我還要念下去。</span><br>" +
+       "(Đúng — lược bỏ tân ngữ vì ngữ cảnh rõ)<br>" +
+       "<span class='zh-inline'>雖然很累，我還要念下去中文。</span> (Sai)" +
+       "</div>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>你說得很好，請你再說下去。</span><br><span class='pinyin-back'>Nǐ shuō de hěn hǎo, qǐng nǐ zài shuōxiàqù.</span><span class='vi-back'>(Bạn nói rất hay, xin bạn nói tiếp.)</span>" +
+       "<span class='zh-back'>我們在夜市逛了很久了，你還要逛下去嗎？</span><br><span class='pinyin-back'>Wǒmen zài yèshì guàng le hěn jiǔ le, nǐ hái yào guàngxiàqù ma?</span><span class='vi-back'>(Chúng ta dạo chợ đêm lâu rồi, bạn còn muốn đi tiếp không?)</span>" +
+       "<span class='zh-back'>雖然學費不便宜，但是我還想念下去。</span><br><span class='pinyin-back'>Suīrán xuéfèi bù piányi, dànshì wǒ hái xiǎng niànxiàqù.</span><span class='vi-back'>(Tuy học phí không rẻ, nhưng tôi vẫn muốn học tiếp.)</span>" +
+       "<span class='zh-back'>他還沒說完，請大家聽下去。</span><br><span class='pinyin-back'>Tā hái méi shuōwán, qǐng dàjiā tīngxiàqù.</span><span class='vi-back'>(Anh ấy chưa nói xong, xin mọi người nghe tiếp.)</span>" +
+       "<span class='zh-back'>這份工作不錯，雖然薪水少，可是我還要做下去。</span><br><span class='pinyin-back'>Zhè fèn gōngzuò búcuò, suīrán xīnshuǐ shǎo, kěshì wǒ hái yào zuòxiàqù.</span><span class='vi-back'>(Công việc này khá tốt, tuy lương ít, nhưng tôi vẫn muốn làm tiếp.)</span>" +
+       "<span class='zh-back'>已經三個小時了，你還要等下去嗎？我想他不會來了。</span><br><span class='pinyin-back'>Yǐjīng sān gè xiǎoshí le, nǐ hái yào děngxiàqù ma? Wǒ xiǎng tā bú huì lái le.</span><span class='vi-back'>(Đã ba tiếng rồi, bạn còn muốn đợi tiếp không? Tôi nghĩ anh ấy sẽ không đến đâu.)</span>" +
+       "<span class='zh-back'>外面這麼吵，你念得下去嗎？</span><br><span class='pinyin-back'>Wàimiàn zhème chǎo, nǐ niàndexiàqù ma?</span><span class='vi-back'>(Bên ngoài ồn như vậy, bạn đọc tiếp nổi không?)</span>" +
+       "<span class='zh-back'>這附近太吵了，我不想住下去了。</span><br><span class='pinyin-back'>Zhè fùjìn tài chǎo le, wǒ bù xiǎng zhùxiàqù le.</span><span class='vi-back'>(Khu vực xung quanh đây ồn quá, tôi không muốn sống tiếp nữa.)</span>" +
+       "<span class='zh-back'>已經下課了，可是學生還想聽下去。</span><br><span class='pinyin-back'>Yǐjīng xiàkè le, kěshì xuéshēng hái xiǎng tīngxiàqù.</span><span class='vi-back'>(Đã hết giờ học rồi, nhưng học sinh vẫn muốn nghe tiếp.)</span>" +
+       "<span class='zh-back'>我需要錢，這份工作我得做下去。</span><br><span class='pinyin-back'>Wǒ xūyào qián, zhè fèn gōngzuò wǒ děi zuòxiàqù.</span><span class='vi-back'>(Tôi cần tiền, công việc này tôi phải làm tiếp.)</span>" +
+       "<span class='zh-back'>中文很有用，我要學下去。</span><br><span class='pinyin-back'>Zhōngwén hěn yǒuyòng, wǒ yào xuéxiàqù.</span><span class='vi-back'>(Tiếng Trung rất hữu ích, tôi muốn học tiếp.)</span>" +
+       "<span class='zh-back'>別吵，這個電影我要看下去。</span><br><span class='pinyin-back'>Bié chǎo, zhè gè diànyǐng wǒ yào kànxiàqù.</span><span class='vi-back'>(Đừng làm ồn, bộ phim này tôi muốn xem tiếp.)</span>" +
+       "<span class='zh-back'>他說話真沒意思，你怎麼聽得下去？</span><br><span class='pinyin-back'>Tā shuōhuà zhēn méiyìsi, nǐ zěnme tīngdexiàqù?</span><span class='vi-back'>(Anh ấy nói chuyện thật chẳng có gì thú vị, sao bạn nghe tiếp được?)</span>" +
+       "<span class='zh-back'>我要等下去，公車一定會來。</span><br><span class='pinyin-back'>Wǒ yào děngxiàqù, gōngchē yídìng huì lái.</span><span class='vi-back'>(Tôi sẽ đợi tiếp, xe buýt chắc chắn sẽ đến.)</span>" +
+       "</div>"
+  }
+];
+
+let idx = 0;
+
+function render() {
+  document.getElementById('frontFace').innerHTML = cards[idx].f;
+  document.getElementById('backFace').innerHTML = cards[idx].b;
+  document.getElementById('progress').innerText = `Thẻ ${idx + 1} / ${cards.length}`;
+}
+
+function flipCard() {
+  document.getElementById('card').classList.toggle('flipped');
+}
+
+function nextCard() {
+  idx = (idx + 1) % cards.length;
+  document.getElementById('card').classList.remove('flipped');
+  render();
+}
+
+function prevCard() {
+  idx = (idx - 1 + cards.length) % cards.length;
+  document.getElementById('card').classList.remove('flipped');
+  render();
+}
+
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+    nextCard();
+    event.preventDefault();
+  } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+    prevCard();
+    event.preventDefault();
+  } else if (event.key === ' ' || event.key === 'Enter') {
+    flipCard();
+    event.preventDefault();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
